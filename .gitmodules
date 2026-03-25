@@ -1,6 +1,6 @@
 [submodule "corev_apu/axi_mem_if"]
 	path = corev_apu/axi_mem_if
-	url = https://github.com/pulp-platform/axi_mem_if.git
+	url = git@github.com:taehyunglee99/axi_mem_if.git
 [submodule "corev_apu/register_interface"]
 	path = corev_apu/register_interface
 	url = https://github.com/pulp-platform/register_interface.git
@@ -39,7 +39,7 @@
 	url = https://github.com/openhwgroup/cvfpu.git
 [submodule "core/cache_subsystem/hpdcache"]
 	path = core/cache_subsystem/hpdcache
-	url = https://github.com/openhwgroup/cv-hpdcache.git
+	url = git@github.com:taehyunglee99/cv-hpdcache.git
 [submodule "verif/sim/dv"]
 	path = verif/sim/dv
 	url = https://github.com/google/riscv-dv.git
