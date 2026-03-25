@@ -197,6 +197,17 @@ COMMON_PLUS_ARGS = \
 	+signature=$(elf).signature_output +UVM_TESTNAME=uvmt_cva6_firmware_test_c \
 	+report_file=$(log).yaml +core_name=$(target)
 
+DRAMSIM3_EN ?= 0
+DRAMSIM3_INI ?= $(CVA6_REPO_DIR)/DRAMsim3/configs/DDR4_8Gb_x8_3200.ini
+DRAMSIM3_OUT ?= $(dir $(log))dramsim3
+
+ifeq ($(DRAMSIM3_EN),1)
+# 260313: Pass the DRAMsim3 runtime configuration as plusargs so the
+# testharness can switch between the original SRAM timing and DRAMsim3 timing
+# without rebuilding a separate top.
+COMMON_PLUS_ARGS += +dramsim3_en=1 +dramsim3_ini=$(DRAMSIM3_INI) +dramsim3_out=$(DRAMSIM3_OUT)
+endif
+
 ifneq ($(UVM_VERBOSITY),)
 COMMON_PLUS_ARGS += +UVM_VERBOSITY=$(UVM_VERBOSITY)
 endif

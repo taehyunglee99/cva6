@@ -137,6 +137,7 @@ int main(int argc, char **argv) {
   bool print_cycles = false;
   // Port numbers are 16 bit unsigned integers.
   uint16_t rbb_port = 0;
+  bool jtag_rbb_enable = false;
 #if VM_TRACE
   FILE * vcdfile = NULL;
   char * fst_fname = NULL;
@@ -200,6 +201,10 @@ int main(int argc, char **argv) {
         if (arg.substr(0, 1) != "+") {
           optind--;
           goto done_processing;
+        }
+        if (arg == "+jtag_rbb_enable=1" || arg == "+jtag_rbb_enable=01" ||
+            arg == "+jtag_rbb_enable=1'b1") {
+          jtag_rbb_enable = true;
         }
         if (arg == "+verbose")
           c = 'V';
@@ -278,7 +283,14 @@ done_processing:
   const char *vcd_file = NULL;
   Verilated::commandArgs(argc, argv);
 
-  jtag = new remote_bitbang_t(rbb_port);
+  // 260313: Only open the remote-bitbang socket when JTAG RBB was explicitly
+  // requested. The RTL already gates SimJTAG with +jtag_rbb_enable, so opening
+  // the socket unconditionally just breaks sandboxed/non-JTAG runs.
+  if (jtag_rbb_enable) {
+    jtag = new remote_bitbang_t(rbb_port);
+  } else {
+    jtag = nullptr;
+  }
   dtm = new preload_aware_dtm_t(htif_argc, htif_argv);
   signal(SIGTERM, handle_sigterm);
 
@@ -355,7 +367,7 @@ done_processing:
         }
   }
 
-  while (!dtm->done() && !jtag->done() && !(top->exit_o & 0x1)) {
+  while (!dtm->done() && !(jtag && jtag->done()) && !(top->exit_o & 0x1)) {
     top->clk_i = 0;
     top->eval();
 #if VM_TRACE
@@ -376,6 +388,10 @@ done_processing:
     main_time++;
   }
 
+  // 260313: Run Verilator/SV final blocks so testbench side shutdown handlers
+  // such as DRAMsim3 stats dumping are executed before the harness exits.
+  top->final();
+
 #if VM_TRACE
   if (tfp)
     tfp->close();
@@ -386,7 +402,7 @@ done_processing:
   if (dtm->exit_code()) {
     fprintf(stderr, "%s *** FAILED *** (tohost = %d) after %ld cycles\n", htif_argv[1], dtm->exit_code(), main_time);
     ret = dtm->exit_code();
-  } else if (jtag->exit_code()) {
+  } else if (jtag && jtag->exit_code()) {
     fprintf(stderr, "%s *** FAILED *** (tohost = %d, seed %d) after %ld cycles\n", htif_argv[1], jtag->exit_code(), random_seed, main_time);
     ret = jtag->exit_code();
   } else if (top->exit_o & 0xFFFFFFFE) {

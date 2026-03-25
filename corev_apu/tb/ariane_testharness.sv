@@ -450,7 +450,10 @@ module ariane_testharness #(
     .mst    ( dram_delayed )
   );
 
-  axi2mem #(
+  // 260313: Switched the Verilator DRAM path to an axi2mem variant that can
+  // optionally wait for DRAMsim3 timing while still using the local SRAM as
+  // the backing store for ELF preload and byte-accurate data contents.
+  axi2mem_dramsim3 #(
     .AXI_ID_WIDTH   ( ariane_axi_soc::IdWidthSlave ),
     .AXI_ADDR_WIDTH ( AXI_ADDRESS_WIDTH            ),
     .AXI_DATA_WIDTH ( AXI_DATA_WIDTH               ),

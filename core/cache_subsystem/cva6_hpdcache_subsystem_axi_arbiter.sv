@@ -93,7 +93,9 @@ module cva6_hpdcache_subsystem_axi_arbiter
   //  {{{
 
   localparam int MEM_RESP_RT_DEPTH = (1 << CVA6Cfg.MEM_TID_WIDTH);
-  typedef hpdcache_mem_id_t [MEM_RESP_RT_DEPTH-1:0] mem_resp_rt_t;
+  // 260313: Verilator rejects connecting the original packed alias to an
+  // unpacked array port. Keep the routing table as an actual unpacked array.
+  typedef hpdcache_mem_id_t mem_resp_rt_t [MEM_RESP_RT_DEPTH-1:0];
   typedef logic [CVA6Cfg.ICACHE_LINE_WIDTH-1:0] icache_resp_data_t;
   //  }}}
 
